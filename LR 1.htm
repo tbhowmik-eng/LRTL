@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NCHRP 17-142 – Task 1 Literature Review Dashboard (Prototype)</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --card-border: #e0e4ea;
+      --accent: #004b9b;
+      --accent-soft: #e1ecff;
+      --text-main: #111827;
+      --text-subtle: #4b5563;
+      --shadow-soft: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius-xl: 18px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 1.05rem;
+    }
+
+    .app-shell {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    header { margin-bottom: 1rem; }
+
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 0.35rem 0;
+      letter-spacing: 0.03em;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 0.6rem 0;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 0 0 0.4rem 0;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-subtle);
+      max-width: 1600px;
+      text-align: justify;
+      text-justify: inter-word;
+      line-height: 1.55;
+      margin: 0.35rem 0 0;
+    }
+
+    .pill-row {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      font-size: 1.05rem;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      background: #edf3ff;
+      color: #2358a5;
+      font-weight: 700;
+      font-style: italic;
+      border: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 1rem 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .wide-table {
+      width: 100%;
+      max-width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .label {
+      font-size: 0.95rem;
+      text-transform: capitalize;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+    }
+
+    .section-text {
+      font-size: 1.02rem;
+      color: var(--text-subtle);
+      line-height: 1.55;
+    }
+
+    /* Sticky theme bar */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244,245,247,0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(224,228,234,0.8);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 0.65rem 0.9rem;
+      margin: 0.75rem 0 1rem;
+    }
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 0.8rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-title {
+      font-size: 0.95rem;
+      color: var(--text-subtle);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+    .nav-btn {
+      border: 1px solid #d0d7e2;
+      background: #ffffff;
+      color: #273b80;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform .06s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .nav-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 75, 155, 0.12);
+    }
+    .nav-btn:active { transform: translateY(1px); }
+
+    .nav-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .scope-label {
+      font-size: 0.95rem;
+      color: var(--text-subtle);
+    }
+    .scope-select {
+      border-radius: 999px;
+      border: 1px solid #d0d7e2;
+      padding: 0.38rem 0.8rem;
+      font-size: 0.98rem;
+      outline: none;
+      background: #ffffff;
+    }
+    .scope-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 75, 155, 0.18);
+    }
+
+    /* Explorer controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 190px;
+      flex: 1 1 190px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      color: var(--text-subtle);
+    }
+
+    select,
+    input[type="search"] {
+      border-radius: 999px;
+      border: 1px solid #d0d7e2;
+      padding: 0.45rem 0.9rem;
+      font-size: 1.02rem;
+      outline: none;
+      background: #ffffff;
+    }
+
+    select:focus,
+    input[type="search"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 75, 155, 0.18);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .chip {
+      font-size: 0.9rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: #edf2ff;
+      color: #273b80;
+    }
+
+    .table-wrapper {
+      max-height: 360px;
+      overflow: auto;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 0; }
+
+    th, td {
+      padding: 0.5rem 0.45rem;
+      text-align: left;
+      font-size: 0.96rem;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      z-index: 2;
+      font-size: 0.92rem;
+      text-transform: capitalize;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+    }
+
+    .study-title { font-weight: 700; margin-bottom: 0.1rem; }
+    .study-meta { font-size: 0.92rem; color: var(--text-subtle); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      background: #eef2ff;
+      color: #3730a3;
+      margin-right: 0.35rem;
+    }
+    .badge.report { background:#ecfdf5; color:#047857; }
+    .badge.journal { background:#fff7ed; color:#9a3412; }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-top: 0.2rem;
+    }
+    .tag-row span {
+      font-size: 0.88rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: #f3f4ff;
+      color: #273b80;
+    }
+
+    .bullets {
+      margin: 0.15rem 0;
+      padding-left: 1.2rem;
+      font-size: 0.98rem;
+      color: var(--text-subtle);
+      line-height: 1.5;
+    }
+    .bullets li { margin: 0.18rem 0; }
+
+    /* Summary sections */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.1rem;
+      margin-top: 0.35rem;
+    }
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .mini-card {
+      border-radius: var(--radius-md);
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .note {
+      margin-top: 0.6rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1px dashed #cbd5e1;
+      background: #fbfdff;
+      color: var(--text-subtle);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .footnote {
+      margin-top: 0.55rem;
+      font-size: 0.95rem;
+      color: var(--text-subtle);
+    }
+
+    .anchor {
+      scroll-margin-top: 86px; /* keeps section title visible below sticky nav */
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <h1>NCHRP 17-142 — Task 1 Literature Review Dashboard (Prototype)</h1>
+    <p class="subtitle">
+      Table-first dashboard to organize and explore domestic evidence on applying crash prediction models for comparing
+      traffic control types and facility alternatives. Theme summaries align with the Task 1 focus areas and emphasize
+      literature-reported situations where model outputs can be unexpected or difficult to interpret, particularly across
+      severity metrics and contexts.
+    </p>
+    <div class="pill-row">
+      <span class="pill" id="pillCount">— Studies in dataset</span>
+      <span class="pill">Table-first + sticky theme navigation</span>
+      <span class="pill">Theme summaries: Filtered or All</span>
+    </div>
+  </header>
+
+  <!-- Sticky jump bar (always visible while scrolling) -->
+  <div class="sticky-nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <span class="nav-title">Jump to</span>
+        <button class="nav-btn" data-jump="#tableSection">Evidence table</button>
+        <button class="nav-btn" data-jump="#theme1">Theme 1: Decisions</button>
+        <button class="nav-btn" data-jump="#theme2">Theme 2: Models</button>
+        <button class="nav-btn" data-jump="#theme3">Theme 3: Other tools</button>
+        <button class="nav-btn" data-jump="#theme4">Theme 4: Challenges</button>
+        <button class="nav-btn" data-jump="#keyFindings">Key findings</button>
+      </div>
+      <div class="nav-right">
+        <span class="scope-label">Summaries use</span>
+        <select id="summaryScope" class="scope-select" title="Choose whether theme summaries reflect all studies or only the filtered table view">
+          <option value="filtered">Filtered view</option>
+          <option value="all">All studies</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence Table FIRST -->
+  <section class="card wide-table anchor" id="tableSection">
+    <div class="card-header">
+      <h2>Evidence Table (Interactive Explorer)</h2>
+      <span class="label" id="resultLabel">—</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="facilityFilter">Facility type</label>
+        <select id="facilityFilter">
+          <option value="all">All facility types</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="comparisonFilter">Control / alternative</label>
+        <select id="comparisonFilter">
+          <option value="all">All comparisons</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="contextFilter">Area context</label>
+        <select id="contextFilter">
+          <option value="all">All contexts</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="modelFilter">Model / tool used</label>
+        <select id="modelFilter">
+          <option value="all">All models/tools</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="severityFilter">Outcome / severity emphasis</label>
+        <select id="severityFilter">
+          <option value="all">All outcome types</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="unexpectedFilter">Unexpected result noted?</label>
+        <select id="unexpectedFilter">
+          <option value="all">All</option>
+          <option value="Yes">Yes</option>
+          <option value="Conditional">Conditional</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="control-group" style="min-width: 240px; flex: 1.4 1 240px;">
+        <label for="searchBox">Search (author, topic, tool, key bullet)</label>
+        <input id="searchBox" type="search" placeholder="e.g., stop vs signal, FI, reversal, ICE, calibration" />
+      </div>
+    </div>
+
+    <div class="chips-row" id="activeSummary"></div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th style="min-width:210px;">Study</th>
+          <th style="min-width:170px;">Facility & context</th>
+          <th style="min-width:210px;">Control / alternative</th>
+          <th style="min-width:190px;">Model / tool</th>
+          <th style="min-width:190px;">Outcome emphasis</th>
+          <th style="min-width:150px;">Unexpected?</th>
+          <th style="min-width:360px;">Key bullets (reported)</th>
+        </tr>
+        </thead>
+        <tbody id="studyTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>Prototype note:</b> This dashboard is designed to present a structured synthesis of published findings and practice guidance.
+      “Unexpected” indicates whether the source reports counterintuitive or hard-to-interpret comparative results (often linked to
+      severity metrics, context, or assumptions). Counts in theme summaries reflect frequency in the literature sample.
+    </div>
+  </section>
+
+  <!-- THEME 1 -->
+  <section class="card anchor" id="theme1">
+    <div class="card-header">
+      <h2>Theme 1 — What decisions are commonly evaluated in practice</h2>
+      <span class="label">Patterns + bullets (illustrative)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Common patterns (frequency in selected scope)</h3>
+        <ul class="bullets" id="t1Patterns"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>Key synthesis bullets (how decisions are framed)</h3>
+        <ul class="bullets" id="t1Bullets">
+          <li>Comparative evaluations are commonly framed around discrete alternatives (e.g., control changes, facility conversions).</li>
+          <li>Many sources compare alternatives using more than one safety outcome (e.g., total vs FI) within the same decision context.</li>
+          <li>Decision framing and inputs vary across contexts, affecting how easily results can be compared across studies.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footnote">Scope-aligned: focuses on decision situations documented in literature and guidance.</div>
+  </section>
+
+  <!-- THEME 2 -->
+  <section class="card anchor" id="theme2">
+    <div class="card-header">
+      <h2>Theme 2 — What models are used to make those decisions</h2>
+      <span class="label">Patterns + bullets (illustrative)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Common patterns (models/tools used)</h3>
+        <ul class="bullets" id="t2Patterns"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>Key synthesis bullets (model use in comparisons)</h3>
+        <ul class="bullets" id="t2Bullets">
+          <li>Many applications use HSM-based prediction (base or calibrated) for comparative evaluation of alternatives.</li>
+          <li>Some sources rely on locally developed SPFs or calibration to support context-specific comparisons.</li>
+          <li>Comparative rankings can be sensitive to how facility types, inputs, and calibration assumptions are handled.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footnote">Scope-aligned: inventories model types used in comparative safety evaluation contexts.</div>
+  </section>
+
+  <!-- THEME 3 -->
+  <section class="card anchor" id="theme3">
+    <div class="card-header">
+      <h2>Theme 3 — What other tools are used if models aren’t enough</h2>
+      <span class="label">Patterns + bullets (illustrative)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Common patterns (non-model / supplemental tools)</h3>
+        <ul class="bullets" id="t3Patterns"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>Key synthesis bullets (how tools supplement comparisons)</h3>
+        <ul class="bullets" id="t3Bullets">
+          <li>Practice tools (e.g., ICE/SPICE-type) are often used to structure alternatives comparison and document assumptions.</li>
+          <li>Some sources combine predicted outcomes with before–after concepts, screening analyses, or structured judgment.</li>
+          <li>Supplemental tools are frequently described as supporting interpretation rather than replacing prediction models.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footnote">Scope-aligned: highlights workflows used when model outputs alone are insufficient or unclear.</div>
+  </section>
+
+  <!-- THEME 4 -->
+  <section class="card anchor" id="theme4">
+    <div class="card-header">
+      <h2>Theme 4 — What gaps, challenges, or inconsistencies are reported</h2>
+      <span class="label">Patterns + bullets (illustrative)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Common patterns (reported challenges / “unexpected” behavior)</h3>
+        <ul class="bullets" id="t4Patterns"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>Key synthesis bullets (interpretation challenges)</h3>
+        <ul class="bullets" id="t4Bullets">
+          <li>Some sources report metric-dependent conclusions (e.g., total vs FI outcomes producing different comparative rankings).</li>
+          <li>Context or volume range sensitivity is often cited when comparative results appear counterintuitive.</li>
+          <li>Several sources emphasize careful documentation of assumptions and inputs to support transparent interpretation.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footnote">Scope-aligned: documents reported issues and interpretation challenges rather than asserting causes.</div>
+  </section>
+
+  <!-- KEY FINDINGS -->
+  <section class="card anchor" id="keyFindings">
+    <div class="card-header">
+      <h2>Key Findings Reported in the Literature (Illustrative Synthesis)</h2>
+      <span class="label">Specific bullets (defensive wording)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Reported findings (examples, aggregated)</h3>
+        <ul class="bullets" id="kfFindings"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>Reported interpretation considerations</h3>
+        <ul class="bullets" id="kfConsiderations">
+          <li>Authors often frame “unexpected” results as application/interpretation considerations rather than model failures.</li>
+          <li>Several sources encourage reviewing more than one outcome metric (e.g., total and FI) to contextualize tradeoffs.</li>
+          <li>When comparative rankings change across scenarios, sources commonly suggest documenting assumptions and inputs that drive differences.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>Prototype intent:</b> The bullets above are generated from the coded evidence table to show how the dashboard will surface
+      literature-reported scenarios (e.g., severity-metric differences, crash-type shifts, context dependence). The final content will be
+      populated once the full Task 1 bibliography is coded.
+    </div>
+  </section>
+
+</div>
+
+<script>
+  /****************************************************************
+   * 1) DATASET (REPLACE THIS WITH YOUR TASK 1 BIBLIOGRAPHY)
+   * Each study has:
+   * - decision context fields (facility/comparison/context)
+   * - model/tool fields
+   * - outcome emphasis + unexpected flag
+   * - supplementalTools (Theme 3)
+   * - issueTags (Theme 4)
+   * - keyBullets: short bullets, “reported in the source”
+   ****************************************************************/
+  const studies = [
+    {
+      citation: "Dadvar et al. (2024)",
+      type: "Journal",
+      year: 2024,
+      facility: "Intersection",
+      context: "Mixed",
+      comparison: "Stop vs Signal",
+      modelTool: "HSM (base / calibrated variants)",
+      outcomeEmphasis: "Mixed (Total + FI)",
+      unexpected: "Conditional",
+      supplementalTools: ["Sensitivity check"],
+      issueTags: ["Severity-based differences", "Volume-sensitive ranking", "Context dependence"],
+      keyBullets: [
+        "Comparative rankings differ by severity metric and AADT range in some applications.",
+        "Results can be sensitive to model choice and facility context, creating interpretation challenges."
+      ],
+      url: ""
+    },
+    {
+      citation: "FHWA ICE (2023)",
+      type: "Report/Guide",
+      year: 2023,
+      facility: "Intersection",
+      context: "Urban/Suburban/Rural",
+      comparison: "Stop vs Signal vs Roundabout",
+      modelTool: "ICE (CMF + HSM-based components)",
+      outcomeEmphasis: "Total / Crash-type focused",
+      unexpected: "Conditional",
+      supplementalTools: ["ICE/SPICE-type tool", "Engineering judgment"],
+      issueTags: ["Assumption sensitivity", "CMF applicability limits"],
+      keyBullets: [
+        "Outputs depend on scenario inputs and CMF applicability; comparisons require consistent assumptions.",
+        "Guidance emphasizes documenting assumptions and using structured comparison workflows."
+      ],
+      url: "https://highways.dot.gov/safety/intersection-safety/ice"
+    },
+    {
+      citation: "NCHRP WOD 297 (17-68)",
+      type: "Report/Guide",
+      year: 2019,
+      facility: "Intersection",
+      context: "Mixed",
+      comparison: "Multiple control types",
+      modelTool: "HSM methodology / SPFs",
+      outcomeEmphasis: "Total / Crash-type focused",
+      unexpected: "No",
+      supplementalTools: ["Implementation guidance"],
+      issueTags: ["Facility definition sensitivity", "Input coding consistency"],
+      keyBullets: [
+        "Correct facility typing and consistent input assumptions are important for valid comparisons across alternatives.",
+        "Misalignment in facility definitions can complicate interpretation of comparative results."
+      ],
+      url: ""
+    },
+    {
+      citation: "NCHRP RR 888 (2019)",
+      type: "Report/Guide",
+      year: 2019,
+      facility: "Intersection",
+      context: "Mixed",
+      comparison: "Roundabout vs Signal/Stop",
+      modelTool: "Roundabout prediction models (HSM extensions)",
+      outcomeEmphasis: "Crash-type focused",
+      unexpected: "Conditional",
+      supplementalTools: ["Scenario comparison"],
+      issueTags: ["Crash-type redistribution", "Geometry sensitivity"],
+      keyBullets: [
+        "Comparisons can be confounded by geometry differences and crash-type redistribution.",
+        "Reported benefits may differ depending on which crash types or outcomes are prioritized."
+      ],
+      url: "https://nap.nationalacademies.org/catalog/25341"
+    }
+  ];
+
+  /****************************************************************
+   * 2) HELPERS
+   ****************************************************************/
+  function uniqueValues(list, selector) {
+    const s = new Set(list.map(selector).filter(v => v && v !== "all"));
+    return Array.from(s).sort();
+  }
+
+  function escapeHtml(str) {
+    return (str ?? "").toString()
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function topCounts(items) {
+    const map = new Map();
+    items.forEach(v => {
+      if (!v) return;
+      map.set(v, (map.get(v) || 0) + 1);
+    });
+    return Array.from(map.entries()).sort((a,b) => b[1] - a[1]);
+  }
+
+  function flatten(arrOfArr) {
+    return arrOfArr.reduce((acc, v) => acc.concat(v || []), []);
+  }
+
+  /****************************************************************
+   * 3) DOM REFERENCES
+   ****************************************************************/
+  const facilityFilter   = document.getElementById("facilityFilter");
+  const comparisonFilter = document.getElementById("comparisonFilter");
+  const contextFilter    = document.getElementById("contextFilter");
+  const modelFilter      = document.getElementById("modelFilter");
+  const severityFilter   = document.getElementById("severityFilter");
+  const unexpectedFilter = document.getElementById("unexpectedFilter");
+  const searchBox        = document.getElementById("searchBox");
+
+  const tableBody        = document.getElementById("studyTableBody");
+  const activeSummary    = document.getElementById("activeSummary");
+  const resultLabel      = document.getElementById("resultLabel");
+  const pillCount        = document.getElementById("pillCount");
+
+  const summaryScope     = document.getElementById("summaryScope");
+
+  // Theme pattern lists
+  const t1Patterns = document.getElementById("t1Patterns");
+  const t2Patterns = document.getElementById("t2Patterns");
+  const t3Patterns = document.getElementById("t3Patterns");
+  const t4Patterns = document.getElementById("t4Patterns");
+
+  // Key findings list
+  const kfFindings = document.getElementById("kfFindings");
+
+  /****************************************************************
+   * 4) INIT FILTER OPTIONS
+   ****************************************************************/
+  function initExplorerFilters() {
+    uniqueValues(studies, s => s.facility).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      facilityFilter.appendChild(opt);
+    });
+
+    uniqueValues(studies, s => s.comparison).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      comparisonFilter.appendChild(opt);
+    });
+
+    uniqueValues(studies, s => s.context).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      contextFilter.appendChild(opt);
+    });
+
+    uniqueValues(studies, s => s.modelTool).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      modelFilter.appendChild(opt);
+    });
+
+    uniqueValues(studies, s => s.outcomeEmphasis).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      severityFilter.appendChild(opt);
+    });
+  }
+
+  /****************************************************************
+   * 5) RENDER CHIPS + TABLE
+   ****************************************************************/
+  function renderActiveSummary(count) {
+    activeSummary.innerHTML = "";
+    const chips = [];
+    chips.push(`Showing ${count} of ${studies.length} studies`);
+    if (facilityFilter.value !== "all")   chips.push(`Facility: ${facilityFilter.value}`);
+    if (comparisonFilter.value !== "all") chips.push(`Comparison: ${comparisonFilter.value}`);
+    if (contextFilter.value !== "all")    chips.push(`Context: ${contextFilter.value}`);
+    if (modelFilter.value !== "all")      chips.push(`Model/tool: ${modelFilter.value}`);
+    if (severityFilter.value !== "all")   chips.push(`Outcome: ${severityFilter.value}`);
+    if (unexpectedFilter.value !== "all") chips.push(`Unexpected: ${unexpectedFilter.value}`);
+    if (searchBox.value.trim())           chips.push(`Search: "${searchBox.value.trim()}"`);
+
+    chips.forEach(text => {
+      const span = document.createElement("span");
+      span.className = "chip";
+      span.textContent = text;
+      activeSummary.appendChild(span);
+    });
+  }
+
+  function renderTable(list) {
+    tableBody.innerHTML = "";
+
+    list.forEach(s => {
+      const bullets = (s.keyBullets || []).slice(0, 4);
+      const bulletHtml = bullets.length
+        ? `<ul class="bullets">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>`
+        : `<span class="study-meta">—</span>`;
+
+      const badgeType = s.type === "Report/Guide"
+        ? `<span class="badge report">Report/Guide</span>`
+        : `<span class="badge journal">Journal</span>`;
+
+      const unexpectedBadge = `<span class="badge">${escapeHtml(s.unexpected)}</span>`;
+
+      const tags = [
+        s.facility ? `<span>${escapeHtml(s.facility)}</span>` : "",
+        s.context ? `<span>${escapeHtml(s.context)}</span>` : "",
+        s.year ? `<span>${escapeHtml(s.year)}</span>` : ""
+      ].filter(Boolean).join("");
+
+      const link = s.url
+        ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.citation)}</a>`
+        : escapeHtml(s.citation);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <div class="study-title">${link}</div>
+          <div class="study-meta">${badgeType}${unexpectedBadge}</div>
+        </td>
+        <td>
+          <div class="tag-row">${tags}</div>
+          <div class="study-meta" style="margin-top:.2rem;">
+            <b>Facility:</b> ${escapeHtml(s.facility)}<br/>
+            <b>Context:</b> ${escapeHtml(s.context)}
+          </div>
+        </td>
+        <td>
+          <div><b>${escapeHtml(s.comparison)}</b></div>
+        </td>
+        <td>
+          <div>${escapeHtml(s.modelTool)}</div>
+          ${(s.supplementalTools && s.supplementalTools.length)
+            ? `<div class="study-meta"><b>Also:</b> ${escapeHtml(s.supplementalTools.join(", "))}</div>`
+            : `<div class="study-meta"><b>Also:</b> —</div>`}
+        </td>
+        <td>${escapeHtml(s.outcomeEmphasis)}</td>
+        <td>${escapeHtml(s.unexpected)}</td>
+        <td>${bulletHtml}</td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  }
+
+  /****************************************************************
+   * 6) FILTERING
+   ****************************************************************/
+  let lastFiltered = studies.slice();
+
+  function applyFilters() {
+    const facility = facilityFilter.value;
+    const comparison = comparisonFilter.value;
+    const context = contextFilter.value;
+    const modelTool = modelFilter.value;
+    const outcome = severityFilter.value;
+    const unexpected = unexpectedFilter.value;
+    const query = searchBox.value.trim().toLowerCase();
+
+    let filtered = studies.slice();
+
+    if (facility !== "all") filtered = filtered.filter(s => s.facility === facility);
+    if (comparison !== "all") filtered = filtered.filter(s => s.comparison === comparison);
+    if (context !== "all") filtered = filtered.filter(s => s.context === context);
+    if (modelTool !== "all") filtered = filtered.filter(s => s.modelTool === modelTool);
+    if (outcome !== "all") filtered = filtered.filter(s => s.outcomeEmphasis === outcome);
+    if (unexpected !== "all") filtered = filtered.filter(s => s.unexpected === unexpected);
+
+    if (query) {
+      filtered = filtered.filter(s => {
+        const hay = (
+          s.citation + " " + s.facility + " " + s.context + " " + s.comparison + " " +
+          s.modelTool + " " + s.outcomeEmphasis + " " + s.unexpected + " " +
+          (s.keyBullets || []).join(" ") + " " +
+          (s.supplementalTools || []).join(" ") + " " +
+          (s.issueTags || []).join(" ")
+        ).toLowerCase();
+        return hay.includes(query);
+      });
+    }
+
+    lastFiltered = filtered;
+
+    renderActiveSummary(filtered.length);
+    renderTable(filtered);
+
+    resultLabel.textContent = `${filtered.length} match current filters`;
+    renderSummaries(); // update theme summaries based on scope selection
+  }
+
+  /****************************************************************
+   * 7) THEME SUMMARIES (ALIGNED TO 4 FOCUS AREAS)
+   ****************************************************************/
+  function renderCountsList(el, counts, emptyText) {
+    el.innerHTML = "";
+    if (!counts.length) {
+      el.innerHTML = `<li>${escapeHtml(emptyText)}</li>`;
+      return;
+    }
+    counts.slice(0, 10).forEach(([k, c]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<b>${escapeHtml(k)}</b>: ${c}`;
+      el.appendChild(li);
+    });
+  }
+
+  function renderSummaries() {
+    const scope = summaryScope.value;
+    const source = (scope === "all") ? studies : lastFiltered;
+
+    // Theme 1: decisions (comparisons + facility)
+    const compCounts = topCounts(source.map(s => s.comparison));
+    const facCounts = topCounts(source.map(s => s.facility));
+
+    // Theme 2: models/tools
+    const modelCounts = topCounts(source.map(s => s.modelTool));
+
+    // Theme 3: other tools when models aren’t enough
+    const otherToolCounts = topCounts(flatten(source.map(s => s.supplementalTools)));
+
+    // Theme 4: reported challenges/inconsistencies (issue tags + unexpected)
+    const issueCounts = topCounts(flatten(source.map(s => s.issueTags)));
+    const unexpectedCounts = topCounts(source.map(s => s.unexpected));
+
+    // Render patterns as combined lists
+    renderCountsList(
+      t1Patterns,
+      [...compCounts.slice(0,6), ...facCounts.slice(0,4)],
+      "No studies available for the selected scope."
+    );
+
+    renderCountsList(
+      t2Patterns,
+      modelCounts,
+      "No model/tool tags available for the selected scope."
+    );
+
+    renderCountsList(
+      t3Patterns,
+      otherToolCounts,
+      "No supplemental tool tags available for the selected scope."
+    );
+
+    // Theme 4: show issue tags first, then unexpected counts
+    const combinedT4 = [
+      ...issueCounts.slice(0,8),
+      ...unexpectedCounts.map(([k,c]) => [`Unexpected = ${k}`, c]).slice(0,3)
+    ];
+    renderCountsList(
+      t4Patterns,
+      combinedT4,
+      "No issue tags available for the selected scope."
+    );
+
+    // Key Findings: generate specific bullets from issueTags + keyBullets cues
+    renderKeyFindings(source);
+  }
+
+  function renderKeyFindings(source) {
+    // This is illustrative: it surfaces the most frequent issues and shows example “reported finding” bullets.
+    // In your final version, you can hard-map bullets to coded tags or to specific citations.
+
+    const issueCounts = topCounts(flatten(source.map(s => s.issueTags)));
+    const sevCount = source.filter(s => (s.outcomeEmphasis || "").toLowerCase().includes("fi") || (s.outcomeEmphasis || "").toLowerCase().includes("mixed")).length;
+    const unexpectedYesCount = source.filter(s => s.unexpected === "Yes").length;
+    const unexpectedCondCount = source.filter(s => s.unexpected === "Conditional").length;
+
+    const topIssues = issueCounts.slice(0,5).map(([k,c]) => ({k,c}));
+
+    const bullets = [];
+
+    if (unexpectedYesCount || unexpectedCondCount) {
+      bullets.push(`Several sources report unexpected or hard-to-interpret comparative results (Yes/Conditional = ${unexpectedYesCount}/${unexpectedCondCount} in the selected scope), often discussed in relation to context, severity metrics, or assumptions.`);
+    }
+
+    if (sevCount) {
+      bullets.push(`Multiple applications report that comparative rankings can differ when using total outcomes versus FI or mixed outcomes (FI/mixed-coded studies in scope = ${sevCount}).`);
+    }
+
+    topIssues.forEach(({k,c}) => {
+      bullets.push(`A frequently reported interpretation issue is <b>${escapeHtml(k)}</b> (noted in ${c} source(s) in the selected scope).`);
+    });
+
+    // Add 1–2 example scenario bullets pulled from actual coded keyBullets (first sentences)
+    const exampleBullets = flatten(source.map(s => (s.keyBullets || []).slice(0,1)))
+      .filter(Boolean)
+      .slice(0,3);
+    exampleBullets.forEach(b => bullets.push(`${escapeHtml(b)}`));
+
+    kfFindings.innerHTML = bullets.length
+      ? bullets.map(t => `<li>${t}</li>`).join("")
+      : `<li>No coded findings available for the selected scope.</li>`;
+  }
+
+  /****************************************************************
+   * 8) NAV: JUMP BUTTONS
+   ****************************************************************/
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-jump");
+      const el = document.querySelector(target);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  /****************************************************************
+   * 9) HOOK UP EVENTS
+   ****************************************************************/
+  [facilityFilter, comparisonFilter, contextFilter, modelFilter, severityFilter, unexpectedFilter].forEach(sel =>
+    sel.addEventListener("change", applyFilters)
+  );
+
+  summaryScope.addEventListener("change", renderSummaries);
+
+  searchBox.addEventListener("input", () => {
+    clearTimeout(searchBox._timer);
+    searchBox._timer = setTimeout(applyFilters, 160);
+  });
+
+  /****************************************************************
+   * 10) INIT
+   ****************************************************************/
+  function init() {
+    pillCount.textContent = `${studies.length} Studies in dataset (editable)`;
+    initExplorerFilters();
+    applyFilters();
+  }
+
+  init();
+</script>
+</body>
+</html>
